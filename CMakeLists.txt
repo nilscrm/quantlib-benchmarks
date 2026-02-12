@@ -17,3 +17,5 @@ add_executable(binomial_vanilla_benchmark
 target_include_directories(binomial_vanilla_benchmark PRIVATE ${QUANTLIB_INCLUDEDIR})
 target_link_directories(binomial_vanilla_benchmark PRIVATE ${QUANTLIB_LIBDIR})
 target_link_libraries(binomial_vanilla_benchmark PRIVATE QuantLib)
+
+install(TARGETS binomial_vanilla_benchmark RUNTIME DESTINATION bin)
