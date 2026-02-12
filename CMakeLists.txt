@@ -14,8 +14,20 @@ add_executable(binomial_vanilla_benchmark
   benchmarks/binomial_vanilla_benchmark.cpp
 )
 
+add_executable(binomial_vanilla_reference_outputs
+  benchmarks/binomial_vanilla_reference_outputs.cpp
+)
+
 target_include_directories(binomial_vanilla_benchmark PRIVATE ${QUANTLIB_INCLUDEDIR})
 target_link_directories(binomial_vanilla_benchmark PRIVATE ${QUANTLIB_LIBDIR})
 target_link_libraries(binomial_vanilla_benchmark PRIVATE QuantLib)
 
-install(TARGETS binomial_vanilla_benchmark RUNTIME DESTINATION bin)
+target_include_directories(binomial_vanilla_reference_outputs PRIVATE ${QUANTLIB_INCLUDEDIR})
+target_link_directories(binomial_vanilla_reference_outputs PRIVATE ${QUANTLIB_LIBDIR})
+target_link_libraries(binomial_vanilla_reference_outputs PRIVATE QuantLib)
+
+install(TARGETS
+  binomial_vanilla_benchmark
+  binomial_vanilla_reference_outputs
+  RUNTIME DESTINATION bin
+)

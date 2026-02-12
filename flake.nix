@@ -32,14 +32,25 @@
             quantlib
           ];
         };
+        referenceOutputsPkg = pkgs.runCommand "binomial-vanilla-reference-outputs" {} ''
+          mkdir -p "$out/bin"
+          ln -s "${benchmarkPkg}/bin/binomial_vanilla_reference_outputs" "$out/bin/binomial_vanilla_reference_outputs"
+        '';
       in
       {
         packages.default = benchmarkPkg;
+        packages.binomial-vanilla-benchmark = benchmarkPkg;
+        packages.binomial-vanilla-reference-outputs = referenceOutputsPkg;
 
         apps.default = {
           type = "app";
           program = "${benchmarkPkg}/bin/binomial_vanilla_benchmark";
           meta.description = "Run the QuantLib binomial vanilla option benchmark";
+        };
+        apps.binomial-vanilla-reference-outputs = {
+          type = "app";
+          program = "${referenceOutputsPkg}/bin/binomial_vanilla_reference_outputs";
+          meta.description = "Generate CSV reference outputs for BinomialVanillaEngine";
         };
 
         devShells.default = pkgs.mkShell {
