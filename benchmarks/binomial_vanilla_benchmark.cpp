@@ -19,7 +19,7 @@ struct Config {
   std::vector<Size> steps = {128, 256, 512, 1024, 2048};
 };
 
-std::vector<Size> parseSteps(const std::string& csv) {
+std::vector<Size> parseSteps(const std::string &csv) {
   std::vector<Size> result;
   std::stringstream ss(csv);
   std::string item;
@@ -41,12 +41,13 @@ std::vector<Size> parseSteps(const std::string& csv) {
   return result;
 }
 
-Config parseArgs(int argc, char* argv[]) {
+Config parseArgs(int argc, char *argv[]) {
   Config cfg;
   for (int i = 1; i < argc; ++i) {
     const std::string arg = argv[i];
     if (arg.rfind("--iterations=", 0) == 0) {
-      cfg.iterations = std::stoull(arg.substr(std::string("--iterations=").size()));
+      cfg.iterations =
+          std::stoull(arg.substr(std::string("--iterations=").size()));
       continue;
     }
     if (arg.rfind("--warmup=", 0) == 0) {
@@ -58,11 +59,10 @@ Config parseArgs(int argc, char* argv[]) {
       continue;
     }
     if (arg == "--help" || arg == "-h") {
-      std::cout
-          << "BinomialVanillaEngine benchmark\n"
-          << "Usage:\n"
-          << "  binomial_vanilla_benchmark [--iterations=N] [--warmup=N] "
-             "[--steps=a,b,c]\n";
+      std::cout << "BinomialVanillaEngine benchmark\n"
+                << "Usage:\n"
+                << "  binomial_vanilla_benchmark [--iterations=N] [--warmup=N] "
+                   "[--steps=a,b,c]\n";
       std::exit(0);
     }
     throw std::invalid_argument("unknown argument: " + arg);
@@ -75,7 +75,7 @@ Config parseArgs(int argc, char* argv[]) {
 }
 
 template <class BinomialTree>
-double runOneBenchmark(Size timeSteps, const Config& cfg) {
+double runOneBenchmark(Size timeSteps, const Config &cfg) {
   const Date evalDate(12, February, 2026);
   Settings::instance().evaluationDate() = evalDate;
 
@@ -89,12 +89,13 @@ double runOneBenchmark(Size timeSteps, const Config& cfg) {
   const Date maturity = calendar.advance(evalDate, 1, Years);
 
   const Handle<Quote> spotHandle(spot);
-  const Handle<YieldTermStructure> riskFreeCurve(
-      ext::make_shared<FlatForward>(evalDate, Handle<Quote>(riskFree), dayCounter));
-  const Handle<YieldTermStructure> dividendCurve(
-      ext::make_shared<FlatForward>(evalDate, Handle<Quote>(dividend), dayCounter));
-  const Handle<BlackVolTermStructure> volCurve(ext::make_shared<BlackConstantVol>(
-      evalDate, calendar, Handle<Quote>(volatility), dayCounter));
+  const Handle<YieldTermStructure> riskFreeCurve(ext::make_shared<FlatForward>(
+      evalDate, Handle<Quote>(riskFree), dayCounter));
+  const Handle<YieldTermStructure> dividendCurve(ext::make_shared<FlatForward>(
+      evalDate, Handle<Quote>(dividend), dayCounter));
+  const Handle<BlackVolTermStructure> volCurve(
+      ext::make_shared<BlackConstantVol>(
+          evalDate, calendar, Handle<Quote>(volatility), dayCounter));
 
   auto process = ext::make_shared<BlackScholesMertonProcess>(
       spotHandle, dividendCurve, riskFreeCurve, volCurve);
@@ -102,8 +103,8 @@ double runOneBenchmark(Size timeSteps, const Config& cfg) {
   auto exercise = ext::make_shared<EuropeanExercise>(maturity);
 
   VanillaOption option(payoff, exercise);
-  option.setPricingEngine(
-      ext::make_shared<BinomialVanillaEngine<BinomialTree>>(process, timeSteps));
+  option.setPricingEngine(ext::make_shared<BinomialVanillaEngine<BinomialTree>>(
+      process, timeSteps));
 
   volatile double sink = 0.0;
 
@@ -128,31 +129,33 @@ double runOneBenchmark(Size timeSteps, const Config& cfg) {
 }
 
 template <class BinomialTree>
-void runFamily(const std::string& treeName, const Config& cfg) {
+void runFamily(const std::string &treeName, const Config &cfg) {
   std::cout << "\nTree: " << treeName << "\n";
   std::cout << "steps,iterations,total_seconds,ns_per_price\n";
   for (const Size stepCount : cfg.steps) {
     const double seconds = runOneBenchmark<BinomialTree>(stepCount, cfg);
-    const double nsPerPrice = (seconds / static_cast<double>(cfg.iterations)) * 1.0e9;
+    const double nsPerPrice =
+        (seconds / static_cast<double>(cfg.iterations)) * 1.0e9;
     std::cout << stepCount << "," << cfg.iterations << "," << std::fixed
               << std::setprecision(6) << seconds << "," << std::setprecision(2)
               << nsPerPrice << "\n";
   }
 }
 
-}  // namespace
+} // namespace
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
   try {
     const Config cfg = parseArgs(argc, argv);
 
     std::cout << "BinomialVanillaEngine microbenchmark\n";
-    std::cout << "warmup=" << cfg.warmup << ", iterations=" << cfg.iterations << "\n";
+    std::cout << "warmup=" << cfg.warmup << ", iterations=" << cfg.iterations
+              << "\n";
 
     runFamily<CoxRossRubinstein>("CoxRossRubinstein", cfg);
     runFamily<JarrowRudd>("JarrowRudd", cfg);
     runFamily<LeisenReimer>("LeisenReimer", cfg);
-  } catch (const std::exception& ex) {
+  } catch (const std::exception &ex) {
     std::cerr << "error: " << ex.what() << "\n";
     return 1;
   }
