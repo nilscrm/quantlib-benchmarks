@@ -50,7 +50,8 @@ Config parseArgs(int argc, char *argv[]) {
 
     if (arg == "--help" || arg == "-h") {
       std::cout
-          << "Generate BinomialVanillaEngine reference outputs as CSV.\n"
+          << "Generate BinomialVanillaEngine American-option reference outputs "
+             "as CSV.\n"
           << "Usage:\n"
           << "  binomial_vanilla_reference_outputs [--steps=101,251,501]\n";
       std::exit(0);
@@ -119,7 +120,7 @@ Real priceScenario(const Scenario &scenario, Size timeSteps, const Date &evalDat
 
   auto payoff = ext::make_shared<PlainVanillaPayoff>(scenario.optionType,
                                                      scenario.strike);
-  auto exercise = ext::make_shared<EuropeanExercise>(maturity);
+  auto exercise = ext::make_shared<AmericanExercise>(evalDate, maturity);
   VanillaOption option(payoff, exercise);
   option.setPricingEngine(ext::make_shared<BinomialVanillaEngine<BinomialTree>>(
       process, timeSteps));
@@ -138,7 +139,7 @@ void emitTreeData(const std::string &treeName, const std::vector<Scenario> &scen
           scenario, stepCount, evalDate, riskFreeCurve, dividendCurve,
           dayCounter, calendar);
 
-      std::cout << scenario.id << "," << treeName << ",european,"
+      std::cout << scenario.id << "," << treeName << ",american,"
                 << optionTypeLabel(scenario.optionType) << "," << stepCount
                 << "," << std::fixed << std::setprecision(2) << scenario.spot
                 << "," << scenario.strike << "," << scenario.maturityDays << ","

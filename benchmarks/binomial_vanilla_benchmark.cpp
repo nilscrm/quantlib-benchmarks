@@ -59,7 +59,7 @@ Config parseArgs(int argc, char *argv[]) {
       continue;
     }
     if (arg == "--help" || arg == "-h") {
-      std::cout << "BinomialVanillaEngine benchmark\n"
+      std::cout << "BinomialVanillaEngine benchmark (American options)\n"
                 << "Usage:\n"
                 << "  binomial_vanilla_benchmark [--iterations=N] [--warmup=N] "
                    "[--steps=a,b,c]\n";
@@ -100,7 +100,7 @@ double runOneBenchmark(Size timeSteps, const Config &cfg) {
   auto process = ext::make_shared<BlackScholesMertonProcess>(
       spotHandle, dividendCurve, riskFreeCurve, volCurve);
   auto payoff = ext::make_shared<PlainVanillaPayoff>(Option::Call, 100.0);
-  auto exercise = ext::make_shared<EuropeanExercise>(maturity);
+  auto exercise = ext::make_shared<AmericanExercise>(evalDate, maturity);
 
   VanillaOption option(payoff, exercise);
   option.setPricingEngine(ext::make_shared<BinomialVanillaEngine<BinomialTree>>(
@@ -148,7 +148,7 @@ int main(int argc, char *argv[]) {
   try {
     const Config cfg = parseArgs(argc, argv);
 
-    std::cout << "BinomialVanillaEngine microbenchmark\n";
+    std::cout << "BinomialVanillaEngine microbenchmark (American options)\n";
     std::cout << "warmup=" << cfg.warmup << ", iterations=" << cfg.iterations
               << "\n";
 
